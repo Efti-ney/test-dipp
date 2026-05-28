@@ -3,115 +3,182 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Вхід - НДХШ</title>
+    <title>Вхід та Реєстрація - НДХШ</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="login-body">
 
-    <div class="auth-container" style="max-width: 350px;">
-        <div class="auth-header">
-            <h2>НДХШ</h2>
-            <p>Закрита система навчання</p>
+    <div class="auth-container" style="max-width: 400px; padding: 30px; background: #fff; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); margin: auto; margin-top: 50px;">
+        <div class="auth-header" style="text-align: center; margin-bottom: 20px;">
+            <h2 style="color: #059669; font-weight: 800; font-size: 2rem; margin-bottom: 5px;">НДХШ</h2>
+            <p style="color: #6b7280; font-size: 0.9rem;">Система дистанційного навчання</p>
         </div>
 
-        <form id="login-form" class="auth-form active-form">
-            <div class="input-group">
-                <label>Електронна пошта</label>
-                <input type="email" id="log-email" placeholder="Введіть ваш email" required>
+        <div style="display: flex; margin-bottom: 20px; border-bottom: 2px solid #e5e7eb;">
+            <button id="tab-login" onclick="toggleForm('login')" style="flex: 1; padding: 10px; background: none; border: none; border-bottom: 2px solid #10b981; color: #10b981; font-weight: bold; cursor: pointer; font-size: 1rem; transition: 0.2s;">Вхід</button>
+            <button id="tab-register" onclick="toggleForm('register')" style="flex: 1; padding: 10px; background: none; border: none; border-bottom: 2px solid transparent; color: #6b7280; font-weight: bold; cursor: pointer; font-size: 1rem; transition: 0.2s;">Реєстрація</button>
+        </div>
+
+        <form id="login-form" class="auth-form" style="display: block;">
+            <div class="input-group" style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #374151; font-size: 0.9rem;">Електронна пошта</label>
+                <input type="email" id="log-email" class="moodle-input" placeholder="Введіть ваш email" style="width: 100%;" required>
             </div>
-            <div class="input-group">
-                <label>Пароль</label>
-                <input type="password" id="log-password" placeholder="Введіть пароль" required>
+            <div class="input-group" style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #374151; font-size: 0.9rem;">Пароль</label>
+                <input type="password" id="log-password" class="moodle-input" placeholder="Введіть пароль" style="width: 100%;" required>
             </div>
-            <button type="button" class="submit-btn" onclick="loginUser()">Увійти в кабінет</button>
+            <button type="button" class="btn-primary" onclick="loginUser()" style="width: 100%; padding: 12px; font-size: 1rem;">Увійти в кабінет</button>
         </form>
-       
+
+        <form id="register-form" class="auth-form" style="display: none;">
+            <div class="input-group" style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #374151; font-size: 0.9rem;">ПІБ (Повне ім'я)</label>
+                <input type="text" id="reg-name" class="moodle-input" placeholder="Наприклад: Шевченко Тарас" style="width: 100%;" required>
+            </div>
+            <div class="input-group" style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #374151; font-size: 0.9rem;">Клас або Група</label>
+                <input type="text" id="reg-group" class="moodle-input" placeholder="Наприклад: 5 клас" style="width: 100%;">
+            </div>
+            <div class="input-group" style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #374151; font-size: 0.9rem;">Електронна пошта</label>
+                <input type="email" id="reg-email" class="moodle-input" placeholder="Ваш email" style="width: 100%;" required>
+            </div>
+            <div class="input-group" style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #374151; font-size: 0.9rem;">Пароль</label>
+                <input type="password" id="reg-password" class="moodle-input" placeholder="Придумайте пароль" style="width: 100%;" required>
+            </div>
+            <button type="button" class="btn-primary" onclick="registerUser()" style="width: 100%; padding: 12px; font-size: 1rem;">Створити акаунт</button>
+        </form>
+
     </div>
 
     <script>
-        // --- АВТОМАТИЧЕСКОЕ СОЗДАНИЕ БАЗЫ ДАННЫХ ДЛЯ GITHUB PAGES ---
-window.onload = function() {
-    // Проверяем, существует ли уже база пользователей
-    let allUsers = JSON.parse(localStorage.getItem('danceUsers'));
-    
-    // Если базы нет (кто-то впервые зашел на сайт по ссылке)
-    if (!allUsers) {
-        // Создаем стандартного Администратора
-        let initialUsers = [
-            {
-                name: "Головний Адміністратор",
-                email: "admin@ndhs.com",
-                pass: "admin123",  // Пароль для комиссии
-                role: "admin",
-                group: "Адміністрація",
-                // Даем админу доступ ко всем 9 курсам по умолчанию
-                courses: [
-                    "course-folk.html", "course-classic.html", "course-modern.html",
-                    "course-ballroom.html", "course-music-theory.html", "course-history.html",
-                    "course-violin.html", "course-bayan.html", "course-piano.html"
-                ]
+        // --- АВТОМАТИЧНЕ СТВОРЕННЯ АДМІНА ---
+        window.onload = function() {
+            let allUsers = JSON.parse(localStorage.getItem('danceUsers')) || [];
+            let adminExists = allUsers.find(u => u.email === "admin@ndhs.com");
+            
+            if (!adminExists) {
+                allUsers.push({
+                    name: "Головний Адміністратор",
+                    email: "admin@ndhs.com",
+                    password: "admin123", 
+                    role: "admin",
+                    group: "Адміністрація",
+                    courses: [
+                        "course-folk.html", "course-classic.html", "course-modern.html",
+                        "course-ballroom.html", "course-music-theory.html", "course-history.html",
+                        "course-violin.html", "course-bayan.html", "course-piano.html"
+                    ]
+                });
+                localStorage.setItem('danceUsers', JSON.stringify(allUsers));
             }
-        ];
-        // Сохраняем в память браузера
-        localStorage.setItem('danceUsers', JSON.stringify(initialUsers));
-        console.log("База данных инициализирована. Создан профиль администратора.");
-    }
-};
-        // БЕЗПЕЧНИЙ ВХІД
+        };
+
+        // --- ПЕРЕМИКАННЯ МІЖ ВХОДОМ ТА РЕЄСТРАЦІЄЮ ---
+        function toggleForm(type) {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+
+            if(type === 'login') {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                tabLogin.style.borderColor = '#10b981'; tabLogin.style.color = '#10b981';
+                tabRegister.style.borderColor = 'transparent'; tabRegister.style.color = '#6b7280';
+            } else {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                tabRegister.style.borderColor = '#10b981'; tabRegister.style.color = '#10b981';
+                tabLogin.style.borderColor = 'transparent'; tabLogin.style.color = '#6b7280';
+            }
+        }
+
+        // --- ЛОГІКА ВХОДУ ---
         function loginUser() {
             const email = document.getElementById('log-email').value;
             const password = document.getElementById('log-password').value;
             let users = JSON.parse(localStorage.getItem('danceUsers')) || [];
 
-            // Створення першого адміна, якщо база порожня (для старту системи)
-            if (users.length === 0 && email === 'admin@dance.com' && password === 'admin') {
-                const firstAdmin = { name: "Головний Адмін", role: "admin", email: "admin@dance.com", password: "admin", courses: [] };
-                users.push(firstAdmin);
-                localStorage.setItem('danceUsers', JSON.stringify(users));
-                localStorage.setItem('currentUser', JSON.stringify(firstAdmin));
-                window.location.href = 'cabinet.html';
-                return;
-            }
-
             const user = users.find(u => u.email === email && u.password === password);
 
             if(user) {
-                // Додаємо користувача в список "Онлайн"
-                let online = JSON.parse(localStorage.getItem('onlineUsers')) || [];
-                if(!online.find(u => u.email === user.email)) {
-                    online.push({ name: user.name, role: user.role, email: user.email });
-                    localStorage.setItem('onlineUsers', JSON.stringify(online));
+                if (user.role !== 'admin') {
+                    let online = JSON.parse(localStorage.getItem('onlineUsers')) || [];
+                    if(!online.find(u => u.email === user.email)) {
+                        online.push({ name: user.name, role: user.role, email: user.email, group: user.group });
+                        localStorage.setItem('onlineUsers', JSON.stringify(online));
+                    }
                 }
-
                 localStorage.setItem('currentUser', JSON.stringify(user));
                 window.location.href = 'cabinet.html';
             } else {
                 alert("Невірний email або пароль!");
             }
         }
+
+        // --- ЛОГІКА РЕЄСТРАЦІЇ ---
+        function registerUser() {
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const group = document.getElementById('reg-group').value;
+
+            if(!name || !email || !password) {
+                alert("Будь ласка, заповніть всі обов'язкові поля!");
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem('danceUsers')) || [];
+
+            if(users.find(u => u.email === email)) {
+                alert("Користувач з таким email вже зареєстрований!");
+                return;
+            }
+
+            const newUser = {
+                name: name,
+                email: email,
+                password: password,
+                role: 'student', // Усі нові користувачі автоматично стають учнями
+                group: group || 'Не вказано',
+                courses: [] // Курси призначає адмін після реєстрації
+            };
+
+            // Зберігаємо нового користувача
+            users.push(newUser);
+            localStorage.setItem('danceUsers', JSON.stringify(users));
+
+            // Автоматично додаємо його в список "Онлайн"
+            let online = JSON.parse(localStorage.getItem('onlineUsers')) || [];
+            online.push({ name: newUser.name, role: newUser.role, email: newUser.email, group: newUser.group });
+            localStorage.setItem('onlineUsers', JSON.stringify(online));
+
+            // Логінимо та перенаправляємо в кабінет
+            localStorage.setItem('currentUser', JSON.stringify(newUser));
+            alert("Реєстрація успішна! Ласкаво просимо.");
+            window.location.href = 'cabinet.html';
+        }
     </script>
+
     <script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-analytics.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-analytics.js";
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyAOca3TMQJo8dmbHn05myCn5x9Fi7AS7XA",
+            authDomain: "ndhsh-2ab1c.firebaseapp.com",
+            projectId: "ndhsh-2ab1c",
+            storageBucket: "ndhsh-2ab1c.firebasestorage.app",
+            messagingSenderId: "840478400886",
+            appId: "1:840478400886:web:8f68ccc9b5e74d869e5a57",
+            measurementId: "G-976WR4EMYD"
+        };
 
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyAOca3TMQJo8dmbHn05myCn5x9Fi7AS7XA",
-    authDomain: "ndhsh-2ab1c.firebaseapp.com",
-    projectId: "ndhsh-2ab1c",
-    storageBucket: "ndhsh-2ab1c.firebasestorage.app",
-    messagingSenderId: "840478400886",
-    appId: "1:840478400886:web:8f68ccc9b5e74d869e5a57",
-    measurementId: "G-976WR4EMYD"
-  };
-
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
-</script>
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+    </script>
 </body>
 </html>
