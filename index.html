@@ -54,12 +54,13 @@
     </div>
 
     <script>
-        // --- АВТОМАТИЧНЕ СТВОРЕННЯ АДМІНА ---
+        // --- АВТОМАТИЧНЕ СТВОРЕННЯ ТА "РЕМОНТ" АДМІНА ---
         window.onload = function() {
             let allUsers = JSON.parse(localStorage.getItem('danceUsers')) || [];
-            let adminExists = allUsers.find(u => u.email === "admin@ndhs.com");
+            let adminIndex = allUsers.findIndex(u => u.email === "admin@ndhs.com");
             
-            if (!adminExists) {
+            if (adminIndex === -1) {
+                // Якщо адміна взагалі немає - створюємо
                 allUsers.push({
                     name: "Головний Адміністратор",
                     email: "admin@ndhs.com",
@@ -72,8 +73,17 @@
                         "course-violin.html", "course-bayan.html", "course-piano.html"
                     ]
                 });
-                localStorage.setItem('danceUsers', JSON.stringify(allUsers));
+                console.log("Адміна створено!");
+            } else {
+                // РОЗУМНИЙ ФІКС: Якщо адмін є, але він старий (pass замість password)
+                allUsers[adminIndex].password = "admin123";
+                if(allUsers[adminIndex].pass) {
+                    delete allUsers[adminIndex].pass; // Видаляємо старе поле
+                }
+                console.log("Адміна оновлено до нової версії!");
             }
+            
+            localStorage.setItem('danceUsers', JSON.stringify(allUsers));
         };
 
         // --- ПЕРЕМИКАННЯ МІЖ ВХОДОМ ТА РЕЄСТРАЦІЄЮ ---
@@ -98,13 +108,16 @@
 
         // --- ЛОГІКА ВХОДУ ---
         function loginUser() {
-            const email = document.getElementById('log-email').value;
-            const password = document.getElementById('log-password').value;
+            // Використовуємо .trim(), щоб ігнорувати випадкові пробіли після вводу
+            const email = document.getElementById('log-email').value.trim();
+            const password = document.getElementById('log-password').value.trim();
             let users = JSON.parse(localStorage.getItem('danceUsers')) || [];
 
+            // Шукаємо користувача
             const user = users.find(u => u.email === email && u.password === password);
 
             if(user) {
+                // Якщо це не адмін, додаємо його в список онлайн
                 if (user.role !== 'admin') {
                     let online = JSON.parse(localStorage.getItem('onlineUsers')) || [];
                     if(!online.find(u => u.email === user.email)) {
@@ -112,6 +125,8 @@
                         localStorage.setItem('onlineUsers', JSON.stringify(online));
                     }
                 }
+                
+                // Зберігаємо поточного користувача і пускаємо в систему
                 localStorage.setItem('currentUser', JSON.stringify(user));
                 window.location.href = 'cabinet.html';
             } else {
@@ -121,10 +136,10 @@
 
         // --- ЛОГІКА РЕЄСТРАЦІЇ ---
         function registerUser() {
-            const name = document.getElementById('reg-name').value;
-            const email = document.getElementById('reg-email').value;
-            const password = document.getElementById('reg-password').value;
-            const group = document.getElementById('reg-group').value;
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+            const group = document.getElementById('reg-group').value.trim();
 
             if(!name || !email || !password) {
                 alert("Будь ласка, заповніть всі обов'язкові поля!");
@@ -142,21 +157,18 @@
                 name: name,
                 email: email,
                 password: password,
-                role: 'student', // Усі нові користувачі автоматично стають учнями
+                role: 'student', 
                 group: group || 'Не вказано',
-                courses: [] // Курси призначає адмін після реєстрації
+                courses: [] 
             };
 
-            // Зберігаємо нового користувача
             users.push(newUser);
             localStorage.setItem('danceUsers', JSON.stringify(users));
 
-            // Автоматично додаємо його в список "Онлайн"
             let online = JSON.parse(localStorage.getItem('onlineUsers')) || [];
             online.push({ name: newUser.name, role: newUser.role, email: newUser.email, group: newUser.group });
             localStorage.setItem('onlineUsers', JSON.stringify(online));
 
-            // Логінимо та перенаправляємо в кабінет
             localStorage.setItem('currentUser', JSON.stringify(newUser));
             alert("Реєстрація успішна! Ласкаво просимо.");
             window.location.href = 'cabinet.html';
